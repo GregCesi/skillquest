@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import type { Mission } from "../types/mission";
 
 /**
  * Version du schéma de store (pour migrations futures).
@@ -15,23 +16,19 @@ const STORE_VERSION = 1;
  */
 const STORE_KEY = "app-store";
 
-/**
- * État minimal — structure de base prête à évoluer.
- * _bootCount sert uniquement de témoin technique (tu peux l’ignorer).
- */
-type BaseState = {
-  _bootCount: number;
+type MissionsState = {
+  missions: Mission[]; // ← tableau vide au départ
 };
 
-/**
- * Actions minimales — __noop pour tester l’écriture, __reset pour repartir proprement.
- */
-type BaseActions = {
-  __noop: () => void;
-  __reset: () => void;
+type MissionsActions = {
+  setMissions: (list: Mission[]) => void;
+  addMission: (m: Mission) => void;
+  updateMission: (m: Mission) => void;  // match par id
+  removeMission: (id: string) => void;
+  toggleMissionActive: (id: string) => void;
 };
 
-export type AppStore = BaseState & BaseActions;
+export type AppStore = MissionsState & MissionsActions;
 
 /**
  * Store global unique, prêt pour la suite :
@@ -43,11 +40,18 @@ export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
       // ---- état initial ----
-      _bootCount: 0,
+      missions: [],
 
       // ---- actions minimales ----
-      __noop: () => set({ _bootCount: get()._bootCount + 1 }),
-      __reset: () => set({ _bootCount: 0 }),
+      __noop: () => set({ missions: get().missions }),
+      __reset: () => set({ missions: [] }),
+
+      // ---- actions missions ----
+      setMissions: (list: Mission[]) => set({ missions: list }),
+      addMission: (m: Mission) => set({ missions: [...get().missions, m] }),
+      updateMission: (m: Mission) => set({ missions: get().missions.map((x) => (x.id === m.id ? m : x)) }),
+      removeMission: (id: string) => set({ missions: get().missions.filter((x) => x.id !== id) }),
+      toggleMissionActive: (id: string) => set({ missions: get().missions.map((x) => (x.id === id ? { ...x, active: !x.active } : x)) }),
     }),
     {
       name: STORE_KEY,
@@ -63,7 +67,7 @@ export const useAppStore = create<AppStore>()(
       // Hook prêt pour transformer l’état si tu changes la structure (quand tu incrémentes STORE_VERSION).
       migrate: (persistedState, version) => {
         if (version < 1) {
-          // Exemple si tu venais d’une v0 : return { _bootCount: 0, ...persistedState };
+          // Exemple si tu venais d’une v0 : return { missions: [], ...persistedState };
         }
         return persistedState as AppStore;
       },
