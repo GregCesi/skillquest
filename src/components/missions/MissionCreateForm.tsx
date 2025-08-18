@@ -6,7 +6,12 @@ import { v4 as uuidv4 } from "uuid";
 import { validateMissionCreate } from "@/lib/validation/mission";
 import { useState } from "react";
 
-export default function MissionCreateForm() {
+type Props = {
+    open: boolean;
+    onClose: () => void;
+};
+
+export default function MissionCreateForm({ open, onClose }: Props) {
 
     type FormErrors = {
         title?: string;

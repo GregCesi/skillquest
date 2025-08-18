@@ -2,6 +2,7 @@
 
 import MissionCreateForm from "@/components/missions/MissionCreateForm";
 import MissionList from "@/components/missions/MissionList";
+import MissionUpdateForm from "@/components/missions/MissionUpdateForm";
 
 export default function HomePage() {
   return (
@@ -10,9 +11,6 @@ export default function HomePage() {
       <div className="flex justify-between">
         <div className="w-1/2">
             <MissionList/>
-        </div>
-        <div className="w-1/2">
-            <MissionCreateForm/>
         </div>
       </div>    
     </main>
